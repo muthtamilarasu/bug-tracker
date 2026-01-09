@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self';">
+    <title>All Bugs - Bug Tracker Tool</title>
+    <style>
+        /* Critical Anti-Flash Styles */
+        html {
+            background-color: #f8fafc;
+        }
+
+        html[data-theme="dark"] {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+    </style>
+    <script>
+        // Prevent FOUC (Flash of Unstyled Content)
+        (function () {
+            try {
+                const storedTheme = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const root = document.documentElement;
+
+                if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+                    root.setAttribute('data-theme', 'dark');
+                    root.style.backgroundColor = '#0f172a';
+                    root.style.color = '#e2e8f0';
+                } else {
+                    root.setAttribute('data-theme', 'light');
+                    root.style.backgroundColor = '#f8fafc';
+                    root.style.color = '#1e293b';
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="../src/css/variables.css">
+    <link rel="stylesheet" href="../src/css/global.css">
+    <link rel="stylesheet" href="../src/css/dashboard.css"> <!-- Reusing layout -->
+    <link rel="stylesheet" href="../src/css/bugs.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon">🐛</span>
+                <span class="logo-text">Bug Tracker</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <span>📊</span> Dashboard
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="kanban.html" class="nav-link">
+                        <span>📋</span> Board
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="bugs.html" class="nav-link active">
+                        <span>🐞</span> All Bugs
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="create-bug.html" class="nav-link">
+                        <span>➕</span> Report Bug
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">User Name</span>
+                        <span class="user-role" id="userRole">Role</span>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <button id="themeToggleBtn" class="btn btn-secondary btn-sm" title="Toggle Theme">
+                        <span id="themeIcon">🌓</span> Theme
+                    </button>
+                    <button id="logoutBtn" class="btn btn-secondary btn-sm" title="Logout">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">All Bugs</h1>
+                    <p class="text-muted mt-2">Manage and track all reported defects</p>
+                </div>
+                <div class="page-actions">
+                    <a href="create-bug.html" class="btn btn-primary">
+                        <span>➕</span> Report Bug
+                    </a>
+                </div>
+            </header>
+
+            <!-- Filters Toolbar -->
+            <div class="filters-bar">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" class="form-input search-input"
+                        placeholder="Search by ID, title, or description...">
+                </div>
+
+                <div class="filter-group">
+                    <select id="statusFilter" class="form-select filter-select">
+                        <option value="all">All Status</option>
+                        <option value="New">New</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Fixed">Fixed</option>
+                        <option value="Retest">Retest</option>
+                        <option value="Closed">Closed</option>
+                        <option value="Reopen">Reopen</option>
+                    </select>
+
+                    <select id="severityFilter" class="form-select filter-select">
+                        <option value="all">All Severities</option>
+                        <option value="Blocker">Blocker</option>
+                        <option value="Critical">Critical</option>
+                        <option value="Major">Major</option>
+                        <option value="Minor">Minor</option>
+                        <option value="Trivial">Trivial</option>
+                    </select>
+
+                    <select id="priorityFilter" class="form-select filter-select">
+                        <option value="all">All Priorities</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+
+                    <select id="assigneeFilter" class="form-select filter-select">
+                        <option value="all">All Assignees</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <button id="resetFilters" class="btn btn-secondary btn-sm">Reset</button>
+            </div>
+
+            <!-- Bugs List -->
+            <div class="bugs-table-container">
+                <table class="table table-clickable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="id">Bug ID <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="title">Title <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="status">Status <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="severity">Severity <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="priority">Priority <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="assignedTo">Assignee <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="createdAt">Created <span class="sort-icon">↓</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="bugsTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+
+                <div id="loading" class="hidden text-center" style="padding: 2rem;">
+                    <div class="spinner" style="margin: 0 auto;"></div>
+                </div>
+
+                <div id="emptyState" class="empty-state hidden">
+                    <div class="empty-state-icon">🔍</div>
+                    <h3 class="empty-state-title">No bugs found</h3>
+                    <p class="empty-state-description">Try adjusting your search or filters.</p>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <div class="pagination-info">
+                        Showing <span id="startRange">0</span> to <span id="endRange">0</span> of <span
+                            id="totalItems">0</span> results
+                    </div>
+                    <div class="pagination-controls">
+                        <button id="prevPage" class="btn btn-secondary btn-sm" disabled>Previous</button>
+                        <button id="nextPage" class="btn btn-secondary btn-sm" disabled>Next</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="../src/pages/bugs.js"></script>
+</body>
+
+</html>

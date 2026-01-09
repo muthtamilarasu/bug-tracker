@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self';">
+    <title>Bug Tracker - Enterprise Defect Management</title>
+    <style>
+        /* Critical Anti-Flash Styles */
+        html {
+            background-color: #f8fafc;
+        }
+
+        html[data-theme="dark"] {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        body {
+            visibility: visible;
+        }
+
+        /* Ensure visible */
+    </style>
+    <script>
+        // Prevent FOUC (Flash of Unstyled Content)
+        (function () {
+            try {
+                const storedTheme = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const root = document.documentElement;
+
+                if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+                    root.setAttribute('data-theme', 'dark');
+                    // Force immediate background paint
+                    root.style.backgroundColor = '#0f172a';
+                    root.style.color = '#e2e8f0';
+                } else {
+                    root.setAttribute('data-theme', 'light');
+                    root.style.backgroundColor = '#f8fafc';
+                    root.style.color = '#1e293b';
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="../src/css/variables.css">
+    <link rel="stylesheet" href="../src/css/global.css">
+    <link rel="stylesheet" href="../src/css/dashboard.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon">🐛</span>
+                <span class="logo-text">Bug Tracker</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item">
+                    <a href="dashboard.html" class="nav-link active">
+                        <span>📊</span> Dashboard
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="kanban.html" class="nav-link">
+                        <span>📋</span> Board
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="bugs.html" class="nav-link">
+                        <span>🐞</span> All Bugs
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="create-bug.html" class="nav-link">
+                        <span>➕</span> Report Bug
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">User Name</span>
+                        <span class="user-role" id="userRole">Role</span>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <button id="themeToggleBtn" class="btn btn-secondary btn-sm" title="Toggle Theme">
+                        <span id="themeIcon">🌓</span> Theme
+                    </button>
+                    <button id="logoutBtn" class="btn btn-secondary btn-sm" title="Logout">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="text-muted mt-2">Overview of project defects and status</p>
+                </div>
+                <div class="page-actions" style="display: flex; gap: 0.5rem;">
+                    <div class="dropdown" style="position: relative; display: inline-block;">
+                        <button class="btn btn-secondary"
+                            onclick="document.getElementById('exportDropdown').classList.toggle('hidden')">
+                            <span>💾</span> Export Data
+                        </button>
+                        <div id="exportDropdown" class="hidden"
+                            style="position: absolute; right: 0; top: 100%; background: white; border: 1px solid var(--gray-300); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 1000; min-width: 150px; margin-top: 5px;">
+                            <button id="exportCsvBtn" class="btn btn-secondary btn-sm"
+                                style="width: 100%; border: none; text-align: left; justify-content: flex-start; border-radius: 0;">
+                                <span>📄</span> Export to CSV
+                            </button>
+                            <button id="exportJsonBtn" class="btn btn-secondary btn-sm"
+                                style="width: 100%; border: none; text-align: left; justify-content: flex-start; border-radius: 0;">
+                                <span>📦</span> Backup (JSON)
+                            </button>
+                        </div>
+                    </div>
+                    <a href="create-bug.html" class="btn btn-primary">
+                        <span>➕</span> New Bug
+                    </a>
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon total">🐞</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Total Bugs</div>
+                        <div class="stat-value" id="totalBugs">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon open">🔓</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Open Issues</div>
+                        <div class="stat-value" id="openBugs">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon closed">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Closed/Fixed</div>
+                        <div class="stat-value" id="closedBugs">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon critical">🔥</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Critical/Blocker</div>
+                        <div class="stat-value" id="criticalBugs">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Bugs by Status</h3>
+                    </div>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Severity Distribution</h3>
+                    </div>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card recent-activity">
+                <div class="card-header flex justify-between items-center">
+                    <h3 class="card-title">Recent Bugs</h3>
+                    <a href="bugs.html" class="btn btn-secondary btn-sm">View All</a>
+                </div>
+                <table class="table table-clickable">
+                    <thead>
+                        <tr>
+                            <th>Bug ID</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Severity</th>
+                            <th>Assigned To</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentBugsTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+                <div id="emptyRecent" class="empty-state hidden">
+                    <div class="empty-state-icon">📝</div>
+                    <h3 class="empty-state-title">No bugs reported yet</h3>
+                    <p class="empty-state-description">Get started by reporting your first bug.</p>
+                    <a href="create-bug.html" class="btn btn-primary">Report Bug</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="../src/pages/dashboard.js"></script>
+</body>
+
+</html>

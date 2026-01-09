@@ -1,0 +1,47 @@
+{
+    "extends": [
+        "eslint:recommended"
+    ],
+    "parserOptions": {
+        "ecmaVersion": 2022,
+        "sourceType": "module"
+    },
+    "env": {
+        "browser": true,
+        "es2022": true,
+        "node": true
+    },
+    "rules": {
+        "no-console": "warn",
+        "no-unused-vars": [
+            "error",
+            {
+                "argsIgnorePattern": "^_"
+            }
+        ],
+        "no-undef": "error",
+        "prefer-const": "error",
+        "no-var": "error",
+        "eqeqeq": [
+            "error",
+            "always"
+        ],
+        "curly": [
+            "error",
+            "all"
+        ],
+        "no-eval": "error",
+        "no-implied-eval": "error",
+        "no-new-func": "error",
+        "no-script-url": "error",
+        "no-alert": "warn",
+        "no-debugger": "warn"
+    },
+    "globals": {
+        "Fuse": "readonly",
+        "Chart": "readonly",
+        "marked": "readonly",
+        "DOMPurify": "readonly",
+        "hljs": "readonly"
+    }
+}

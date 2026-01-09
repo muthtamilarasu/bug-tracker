@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self';">
+    <title>Create Bug - Bug Tracker</title>
+    <style>
+        /* Critical Anti-Flash Styles */
+        html {
+            background-color: #f8fafc;
+        }
+
+        html[data-theme="dark"] {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+    </style>
+    <script>
+        // Prevent FOUC (Flash of Unstyled Content)
+        (function () {
+            try {
+                const storedTheme = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const root = document.documentElement;
+
+                if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+                    root.setAttribute('data-theme', 'dark');
+                    root.style.backgroundColor = '#0f172a';
+                    root.style.color = '#e2e8f0';
+                } else {
+                    root.setAttribute('data-theme', 'light');
+                    root.style.backgroundColor = '#f8fafc';
+                    root.style.color = '#1e293b';
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="../src/css/variables.css">
+    <link rel="stylesheet" href="../src/css/global.css">
+    <link rel="stylesheet" href="../src/css/dashboard.css">
+    <link rel="stylesheet" href="../src/css/forms.css">
+    <link rel="stylesheet" href="../src/css/editor.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon">🐛</span>
+                <span class="logo-text">Bug Tracker</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <span>📊</span> Dashboard
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="kanban.html" class="nav-link">
+                        <span>📋</span> Board
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="bugs.html" class="nav-link">
+                        <span>🐞</span> All Bugs
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="create-bug.html" class="nav-link active">
+                        <span>➕</span> Report Bug
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">User Name</span>
+                        <span class="user-role" id="userRole">Role</span>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <button id="themeToggleBtn" class="btn btn-secondary btn-sm" title="Toggle Theme">
+                        <span id="themeIcon">🌓</span> Theme
+                    </button>
+                    <button id="logoutBtn" class="btn btn-secondary btn-sm" title="Logout">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="toast-container" id="toastContainer"></div>
+
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Report New Bug</h1>
+                    <p class="text-muted mt-2">Submit a new defect report with detailed information</p>
+                </div>
+            </header>
+
+            <form id="createBugForm">
+                <!-- Basic Info -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Basic Information</h3>
+
+                    <div class="form-group">
+                        <label for="title" class="form-label required">Bug Title</label>
+                        <input type="text" id="title" class="form-input" placeholder="Summarize the issue clearly"
+                            maxlength="100" required>
+                        <small class="char-count"><span id="titleCount">0</span>/100</small>
+                        <span class="form-error" id="titleError"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="severity" class="form-label required">Severity</label>
+                                <select id="severity" class="form-select" required>
+                                    <option value="">Select Severity</option>
+                                    <option value="Blocker">Blocker (System unusable)</option>
+                                    <option value="Critical">Critical (Feature broken)</option>
+                                    <option value="Major">Major (Functionality impaired)</option>
+                                    <option value="Minor">Minor (Annoyance / UX)</option>
+                                    <option value="Trivial">Trivial (Cosmetic)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="priority" class="form-label required">Priority</label>
+                                <select id="priority" class="form-select" required>
+                                    <option value="">Select Priority</option>
+                                    <option value="High">High (Immediate attention)</option>
+                                    <option value="Medium">Medium (Normal course)</option>
+                                    <option value="Low">Low (When time permits)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Defect Details</h3>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label required">Description</label>
+                        <textarea id="description" class="form-textarea" rows="3"
+                            placeholder="Detailed explanation of the issue" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="steps" class="form-label required">Steps to Reproduce</label>
+                        <textarea id="steps" class="form-textarea" rows="5"
+                            placeholder="1. Go to page...&#10;2. Click on...&#10;3. Observe that..."
+                            required></textarea>
+                        <div class="form-help">Be specific. Anyone should be able to reproduce the bug using these
+                            steps.</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="expected" class="form-label required">Expected Result</label>
+                                <textarea id="expected" class="form-textarea" rows="3"
+                                    placeholder="What should have happened?" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="actual" class="form-label required">Actual Result</label>
+                                <textarea id="actual" class="form-textarea" rows="3"
+                                    placeholder="What actually happened?" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Environment -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Environment & Attachments</h3>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="browser" class="form-label">Browser</label>
+                                <select id="browser" class="form-select">
+                                    <option value="Chrome">Chrome</option>
+                                    <option value="Firefox">Firefox</option>
+                                    <option value="Safari">Safari</option>
+                                    <option value="Edge">Edge</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="os" class="form-label">Operating System</label>
+                                <select id="os" class="form-select">
+                                    <option value="Windows">Windows</option>
+                                    <option value="macOS">macOS</option>
+                                    <option value="Linux">Linux</option>
+                                    <option value="iOS">iOS</option>
+                                    <option value="Android">Android</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="device" class="form-label">Device Type</label>
+                                <select id="device" class="form-select">
+                                    <option value="Desktop">Desktop</option>
+                                    <option value="Laptop">Laptop</option>
+                                    <option value="Tablet">Tablet</option>
+                                    <option value="Mobile">Mobile</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Attachments (Screenshots/Images)</label>
+                        <div class="file-upload-area" id="dropZone">
+                            <div class="file-upload-icon">📁</div>
+                            <div class="file-upload-text">Drag & drop images here or click to browse</div>
+                            <div class="file-upload-hint">Supported: JPG, PNG (Max 5MB)</div>
+                            <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+                        </div>
+                        <div class="file-preview-list" id="previewList"></div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex justify-between items-center mt-6 mb-8">
+                    <button type="button" class="btn btn-secondary btn-lg"
+                        onclick="window.location.href='dashboard.html'">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-lg">Create Bug</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script type="module" src="../src/pages/create-bug.js"></script>
+</body>
+
+</html>

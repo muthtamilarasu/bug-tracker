@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self';">
+  <title>Login - Bug Tracker Tool</title>
+  <style>
+    /* Critical Anti-Flash Styles */
+    html {
+      background-color: #f8fafc;
+    }
+
+    html[data-theme="dark"] {
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+  </style>
+  <script>
+    // Prevent FOUC (Flash of Unstyled Content)
+    (function () {
+      try {
+        const storedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const root = document.documentElement;
+
+        if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+          root.setAttribute('data-theme', 'dark');
+          root.style.backgroundColor = '#0f172a';
+          root.style.color = '#e2e8f0';
+        } else {
+          root.setAttribute('data-theme', 'light');
+          root.style.backgroundColor = '#f8fafc';
+          root.style.color = '#1e293b';
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="stylesheet" href="src/css/variables.css">
+  <link rel="stylesheet" href="src/css/global.css">
+  <link rel="stylesheet" href="src/css/login.css">
+</head>
+
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="login-wrapper">
+    <!-- Animated Background -->
+    <div class="background-animation">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+
+    <div class="login-container">
+      <div class="brand-panel">
+        <div class="brand-content">
+          <div class="logo-large">🐞</div>
+          <h1>Bug Tracker <span class="badge-qa">QA Edition</span></h1>
+          <p class="brand-tagline">Enterprise-Grade Defect Management System</p>
+          <div class="feature-list">
+            <div class="feature-item">
+              <span class="icon">🔍</span>
+              <span>Advanced Defect Tracking</span>
+            </div>
+            <div class="feature-item">
+              <span class="icon">📊</span>
+              <span>Real-time Analytics</span>
+            </div>
+            <div class="feature-item">
+              <span class="icon">🔒</span>
+              <span>Secure Role-Based Access</span>
+            </div>
+          </div>
+        </div>
+        <div class="attribution">
+          <p>Designed & Developed by <a href="https://muthtamilarasu.in/" target="_blank"
+              class="portfolio-link">Muthtamil Arasu E</a></p>
+          <p class="role-title">Quality Assurance Engineer | Software Testing Enthusiast</p>
+        </div>
+      </div>
+
+      <div class="login-panel">
+        <div class="login-card">
+          <div class="login-header">
+            <h2>Welcome Back</h2>
+            <p>Please sign in to your account</p>
+          </div>
+
+          <form id="loginForm" class="login-form">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <div class="input-wrapper">
+                <span class="input-icon">👤</span>
+                <input type="text" id="username" name="username" class="form-input" placeholder="Enter username"
+                  autocomplete="username" required>
+              </div>
+              <span class="form-error" id="usernameError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="input-wrapper">
+                <span class="input-icon">🔑</span>
+                <input type="password" id="password" name="password" class="form-input" placeholder="Enter password"
+                  autocomplete="current-password" required>
+              </div>
+              <span class="form-error" id="passwordError"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+              Sign In
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/pages/login.js"></script>
+</body>
+
+</html>

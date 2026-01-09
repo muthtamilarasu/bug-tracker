@@ -1,0 +1,56 @@
+/* Notifications Styles */
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--error-500);
+  color: white;
+  border-radius: 50%;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.notification-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  padding: 1rem;
+  border-bottom: 1px solid var(--gray-200);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background var(--transition-fast);
+}
+
+.notification-item:hover {
+  background: var(--gray-50);
+}
+
+[data-theme='dark'] .notification-item:hover {
+  background: var(--gray-700);
+}
+
+.notification-item.unread {
+  background: var(--primary-50);
+}
+
+[data-theme='dark'] .notification-item.unread {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary-500);
+  margin-left: 10px;
+}
+
+.notif-time {
+  color: var(--gray-500);
+  font-size: 0.8rem;
+}

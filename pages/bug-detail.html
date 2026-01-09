@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Details - Bug Tracker Tool</title>
+    <style>
+        /* Critical Anti-Flash Styles */
+        html {
+            background-color: #f8fafc;
+        }
+
+        html[data-theme="dark"] {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+    </style>
+    <script>
+        // Prevent FOUC (Flash of Unstyled Content)
+        (function () {
+            try {
+                const storedTheme = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="../src/css/variables.css">
+    <link rel="stylesheet" href="../src/css/global.css">
+    <link rel="stylesheet" href="../src/css/editor.css">
+    <!-- Marked & DOMPurify Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <link rel="stylesheet" href="../src/css/dashboard.css">
+    <!-- Additional styles for detail view -->
+    <style>
+        .bug-header {
+            background-color: white;
+            padding: var(--space-6);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-6);
+        }
+
+        .bug-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-4);
+        }
+
+        .bug-id {
+            font-family: var(--font-mono);
+            color: var(--primary-600);
+            font-weight: var(--font-weight-bold);
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-2);
+            display: block;
+        }
+
+        .bug-meta {
+            display: flex;
+            gap: var(--space-6);
+            flex-wrap: wrap;
+            margin-top: var(--space-4);
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: var(--font-size-xs);
+            color: var(--gray-500);
+            text-transform: uppercase;
+            margin-bottom: var(--space-1);
+        }
+
+        .meta-value {
+            font-weight: var(--font-weight-medium);
+            color: var(--gray-800);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-6);
+        }
+
+        .detail-section {
+            background-color: white;
+            padding: var(--space-6);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-6);
+        }
+
+        .section-title {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-2);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .content-block {
+            margin-bottom: var(--space-6);
+        }
+
+        .content-label {
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--space-2);
+            color: var(--gray-700);
+        }
+
+        .content-text {
+            color: var(--gray-800);
+            line-height: var(--line-height-relaxed);
+            white-space: pre-wrap;
+        }
+
+        .attachment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .attachment-item {
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+
+        .attachment-item:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .attachment-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        /* Comments & History */
+        .timeline {
+            position: relative;
+            padding-left: var(--space-6);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--gray-200);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: var(--space-6);
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: calc(var(--space-6) * -1 - 5px);
+            /* Adjust based on padding and border width */
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--gray-300);
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px var(--gray-200);
+        }
+
+        .timeline-item.comment .timeline-marker {
+            background-color: var(--primary-500);
+        }
+
+        .timeline-item.history .timeline-marker {
+            background-color: var(--gray-400);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--space-2);
+        }
+
+        .timeline-user {
+            font-weight: var(--font-weight-bold);
+            color: var(--gray-900);
+        }
+
+        .timeline-date {
+            font-size: var(--font-size-xs);
+            color: var(--gray-500);
+        }
+
+        .timeline-content {
+            background-color: var(--gray-50);
+            padding: var(--space-3);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+        }
+
+        .comment-input-area {
+            margin-top: var(--space-6);
+        }
+
+        @media (max-width: 900px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon">🐛</span>
+                <span class="logo-text">Bug Tracker</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <span>📊</span> Dashboard
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="kanban.html" class="nav-link">
+                        <span>📋</span> Board
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="bugs.html" class="nav-link">
+                        <span>🐞</span> All Bugs
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="create-bug.html" class="nav-link">
+                        <span>➕</span> Report Bug
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">User Name</span>
+                        <span class="user-role" id="userRole">Role</span>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <button id="themeToggleBtn" class="btn btn-secondary btn-sm" title="Toggle Theme">
+                        <span id="themeIcon">🌓</span> Theme
+                    </button>
+                    <button id="logoutBtn" class="btn btn-secondary btn-sm" title="Logout">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="toast-container" id="toastContainer"></div>
+
+            <div class="page-header">
+                <a href="bugs.html" class="btn btn-secondary btn-sm">← Back to List</a>
+                <div class="page-actions" id="actionButtons">
+                    <!-- Dynamic Action Buttons -->
+                </div>
+            </div>
+
+            <!-- Main Bug Content -->
+            <div id="bugContent">
+                <div class="bug-header">
+                    <div class="bug-title-row">
+                        <div>
+                            <span class="bug-id" id="bugId">BUG-XXXX</span>
+                            <h1 class="page-title" id="bugTitle" style="font-size: 1.8rem;">Loading...</h1>
+                        </div>
+                    </div>
+                    <div class="bug-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Status</span>
+                            <span class="meta-value" id="bugStatus">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Severity</span>
+                            <span class="meta-value" id="bugSeverity">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Priority</span>
+                            <span class="meta-value" id="bugPriority">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Assigned To</span>
+                            <span class="meta-value" id="bugAssignee">Unassigned</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Reported By</span>
+                            <span class="meta-value" id="bugReporter">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Created</span>
+                            <span class="meta-value" id="bugCreated">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <!-- Left Column: Description, Steps, etc -->
+                    <div class="main-details">
+                        <div class="detail-section">
+                            <h3 class="section-title">Description</h3>
+                            <div class="content-text" id="bugDescription"></div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3 class="section-title">Environment</h3>
+                            <div class="content-text" id="bugEnvironment"></div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3 class="section-title">Reproduction Steps</h3>
+                            <div class="content-text" id="bugSteps"></div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3 class="section-title">Results</h3>
+                            <div class="content-block">
+                                <div class="content-label">Expected Result</div>
+                                <div class="content-text" id="bugExpected"></div>
+                            </div>
+                            <div class="content-block">
+                                <div class="content-label">Actual Result</div>
+                                <div class="content-text" id="bugActual" style="color: var(--error-700);"></div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3 class="section-title">Attachments</h3>
+                            <div class="attachment-grid" id="attachmentGrid">
+                                <!-- Attachments -->
+                            </div>
+                            <div id="noAttachments" class="text-muted text-sm hidden">No attachments.</div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Comments & History -->
+                    <div class="side-details">
+                        <div class="detail-section">
+                            <h3 class="section-title">Activity</h3>
+
+                            <div class="timeline" id="activityTimeline">
+                                <!-- Timeline items -->
+                            </div>
+
+                            <div class="comment-input-area">
+                                <div class="form-group">
+                                    <label class="form-label">Add Comment</label>
+                                    <textarea id="commentInput" class="form-textarea" rows="3"
+                                        placeholder="Type your comment here..."></textarea>
+                                </div>
+                                <button id="postCommentBtn" class="btn btn-primary btn-sm">Post Comment</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lightbox Modal for Image Preview -->
+    <div id="imageModal" class="modal-overlay hidden">
+        <div style="position: relative; max-width: 90vw; max-height: 90vh;">
+            <img id="modalImage" src="" style="max-width: 100%; max-height: 90vh; border-radius: 4px;">
+            <button id="closeModal"
+                style="position: absolute; top: -15px; right: -15px; background: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold;">&times;</button>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Confirm Action</h3>
+                <button type="button" class="close-modal" id="closeConfirmModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelConfirmBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmActionBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../src/pages/bug-detail.js"></script>
+</body>
+
+</html>

@@ -69,7 +69,11 @@
 
 ---
 
-## �️ Interface Previews
+## 🖥️ Interface Previews
+
+### Login & Authentication
+Secure login with role-based access.
+![Login Page](src/assets/screenshots/login.png)
 
 ### Dashboard
 Overview of project health and metrics.

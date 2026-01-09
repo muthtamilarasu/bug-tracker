@@ -69,7 +69,27 @@
 
 ---
 
-## 🛠️ Tech Stack
+## �️ Interface Previews
+
+### Dashboard
+Overview of project health and metrics.
+![Dashboard](src/assets/screenshots/dashboard.png)
+
+### Kanban Board
+Drag-and-drop workflow management.
+![Kanban Board](src/assets/screenshots/kanban.png)
+
+### Bug Management
+Comprehensive list with filters and search.
+![Bug List](src/assets/screenshots/bugs.png)
+
+### User Management
+Role-based access control.
+![User Management](src/assets/screenshots/users.png)
+
+---
+
+## �🛠️ Tech Stack
 
 ### Frontend
 - **Framework**: Vanilla JavaScript (ES6+)

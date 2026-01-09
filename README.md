@@ -448,8 +448,8 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 
 - Portfolio: [muthtamilarasu.in](https://muthtamilarasu.in/)
 - Role: Quality Assurance Engineer | Software Testing Enthusiast
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- GitHub: [@yourusername](https://github.com/yourusername)
+- LinkedIn: [Muthtamil Arasu E](https://www.linkedin.com/in/muthtamil-arasu-e/)
+- GitHub: [@muthtamilarasu](https://github.com/muthtamilarasu)
 
 ---
 
